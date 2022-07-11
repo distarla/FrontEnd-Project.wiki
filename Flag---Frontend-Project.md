@@ -1,0 +1,126 @@
+# 1. Data
+
+## 1.1. Users’ Data
+
+The company mock users’ data is stored in a local Javascript file. All the users’ passwords were hashed using React's @js-sha256 library and stored as the resulting hash code, for security purposes. For testing purposes, the real passwords are commented on the same file. The data also indicates each user’s permission level.
+To share the logged user’s data between components, a React context was created and this data was provided to all the application.
+
+## 1.2. Events’ Data
+
+Although all the events’s data is being managed in one component, for organization purposes as well as in a future’s perspective, a Context and a Provider for the fetch of the data from the MockAPI was created. The fetch runs when the provider is first rendered which is done using the useEffect hook and uses the API endpoint for the GET HTTP request https://62c2f855ff594c65676aea91.mockapi.io/api/v1/Events. Then, it converts the receive JSON data in a state Javascript array, using the useState hook, and shares these data with the EventCalendar component.
+While loading, a Loader component is shown, before the rendering of the EventCalendar component. 
+For the same purposes, formulas for the other HTTP requests were created (PUT/POST and DELETE), which use the same MockAPI endpoint adding, in the PUT and DELETE cases an :id parameter. These formulas are then exported to be used when necessary.
+
+## 1.3. Date Formulas
+
+Date conversion formulas using the @moment library were created and exported for organization purposes.
+
+# 2. Navigation
+
+This Application uses BrowserRouter from @React-router-dom on the App component to guaranty the navigation of the content.
+The content component is constituted by @React-router-dom Routes which contains the three Route created for this application:
+-	One route to the LoginPage component – the default route
+-	One route to the Home component *
+-	One route to the NotFound component – route for the invalid URL’s
+* The route to the HomePage is only accessible is the user was successfully logged in. This is verified by accessing the logged user’s data on the created context, using the useContext hook. If the user is not logged in, the root will redirect him to the login page using Navigate from @React-router-dom.
+
+# 3. Login page
+This page allows users with predefined credentials to log into the application. With a credential pair consisting of a username and a password, the application verifies if it is a known user and, in that case, it allows access to the app. The users have different permission levels of access. Level 1 gives access to all of the application's functionalities and Level 2 doesn't allow to update data.
+This Login page presents two components: The company Logo and the LoginForm. The Login Form is composed by two RequiredInput components, which consist in one text input and one password input, one Submit button and one div for the login error message.
+The SvgLogo was an SVG file in which was used the @svgr/cli tool on the command line to transform the SVG into a React component.
+The LoginForm has a validation system in place in which both of the inputs are required and must comply with the rules set by a Regex pattern, except if the input type is date and, in that case, a validation formula is set to be complied. Each of the inputs have an error message that displays in case that pattern isn´t complied. When both the inputs have valid content, the form is valid enabling the submit button. For the input validation, on each submit, the form's data is compared against the user’s data on the local file and, if a match exists, that user is set as the current user with his own level of access and as having logged in. Then, with the successful login, it navigates programmatically to page 'Home', using the useNavigate hook. If the login fails, an error message is displayed in the div on the bottom of the form.
+
+# 4. Home
+
+The Home component is the application per se.
+It presents a header with a SvgLogo component and an AlertWelcome component.
+Then, it has the created EventsProvider which shares its data with the EventCalendar component on the body.
+
+## 4.1.	AlertWelcome 
+
+The AlertWelcome component is set to open a success alert if there is a user logged in.
+This verification is done by accessing the logged user’s date using the useContext hook and setting the state of the visibility of the alert with the useState hook, to allow the DOM access the React state of the component. Then, with the useEffect hook, the application monitors when there’s an alteration in the logged user which will trigger the alert to show.
+
+## 4.2. EventCalendar
+
+The EventCalendar component is the meeting point for all the components who manage the events’ data and where their functionalities are defined.
+It imports the fetched event’s data using a useContext hook and through the manipulation of this data it sets the majority of the methods and values of the calendar and all the associated modals and then pass them to each component as props.
+Since all the dates displayed in the modals are in a common pt-PT format (dd/mm/aaaa), the date conversion formulas were imported and this part will be ignored in further documentation.
+It this composed by the components: MyCalendar, ModalEvent, ModalDelEvent, ModalChangeEvent, ModalAddEvent, and ModalAddDateEvent.
+All the modals show state are initially set to not visible using useState hooks. All the modals show state, except for ModalEvent, in case they’re visible, are set to change to false when the events’ data changes, with an useEffect hook.
+
+### 4.2.1. MyCalendar
+
+This component was created using the @fullcalendar React library associated with the @bootstrap5Plugin for design purposes and the @momentPlugin for date formats purposes.
+Although it is partially responsive, the calendar isn’t responsive when redimensioning vertically nor are its buttons fully manageable visually. Also, after rendering, it’s characteristics can’t be changed so, an event listener was added to control the window size using media queries. That way it was possible to set different characteristic for the calendar to render in different window sizes, making the component more visually attractive on different devices. The characteristics changed were the buttons’ text the dayHeaderFormat and the showNonCurrentDates.
+The calendar is set to have three different views (Day Grid Month, List Month and List Year) for which all functionalities are set to work on, expect one (‘click on a given day to add event’) which only works on Day Grid Month). A custom button to add an event was created. For logical reasons, events are set to all day by default.
+The list of events shown are the fetched events’ data which are received as a prop from EventCalendar.
+The calendar has three methods set, which are triggered:
+* When an event is clicked: Receives the function from props and calls it with the data from the event clicked. 
+On the EventCalendar component, with a predefined state variable ‘eventShown’, when the event is clicked, is sets the new state of that variable to an object containing the data from that event. The eventShown state change, triggers a useEffect hook that changes the state of visibility of the ModalEvent, opening it (see 4.2.2).
+* When a day is clicked: Receives the function from props and calls it with the data from the day clicked
+On the EventCalendar component, with a predefined state variable ‘dateModal’, when the day is clicked, is sets the new state of that variable to a string containing that day’s date. The ‘dateModal’ state change, triggers a useEffect hook that changes the state of visibility of the ModalAddEvent, opening it (see 4.2.5).
+* When the Add Event Button is clicked: Receives the function from props and calls it. 
+On the EventCalendar component, the function changes the state of visibility of the ModalAddDateEvent, opening it (see 4.2.6).
+
+### 4.2.2. ModalEvent
+
+This component is a modal that displays the data of a given event previously clicked (see 4.2.1). The data displayed is received from EventCalendar’s variable ‘eventShown’ from props.
+It gives the user three options, chosen by clicking on buttons with advisory colors:
+* Close the modal, which receives a function from props that changes the state of visibility of the modal to false
+* Change the Event, which receives a function from props that changes the state of visibility of the modal to false and the one of the ModalChangeEvent to true, opening it (see 4.2.3).
+* Delete the Event, which receives a function from props that changes the state of visibility of the modal to false and the one of the ModalDelEvent to true, opening it (see 4.2.4).
+
+The change and delete event buttons are each contained in an AccessComponent component with level 1 and this group is inside an Access component. Those components are used to manage the user’s access level and to make sure that the before mentioned buttons are only visible to level 1. For that effect, in the 'AccessComponent', a useEffect hook is used to determine if the component is shown when the logged user changes, by accessing his level with a useContext hook.
+
+### 4.2.3. ModalChangeEvent
+
+The ModalChangeEvent component is a modal that displays the data of the event chosen to be changed, which is received from EventCalendar’s variable ‘eventShown’ from props, and a form with two inputs: one type date and one type text to introduce the new event’s data.
+On the bottom, a danger alert is displayed, warning the user that altering the data will result in losing the previous data.
+Then there are two buttons that, on click, give the user two options:
+* Close the modal, which receives a function from props that changes the state of visibility of the modal to false
+* Change the Event, which receives a function from props and calls it with the data from the form submit event, changing the data of the event to the new data.
+On the EventCalendar component, this function searches the previous data (‘eventShown’ variable) in the events’ data array, getting back that event’s id.
+Then, with the imported formula, it makes a PUT request to the API, changing that event’s data to the data received from the form’s submit event.
+After that, it changes the same data on the events’ data array, which triggers the modal to close.
+
+### 4.2.4. ModalDelEvent
+
+The ModalDelEvent component is a modal that displays a danger card, warning the user that the action taken will result in the loss of the data.
+The user has then two options, by clicking on buttons with advisory colors:
+* Close the modal, which receives a function from props that changes the state of visibility of the modal to false
+* Confirm the Delete, which receives a function from props deleting the data of the event.
+On the EventCalendar component, this function searches the event’s data (‘eventShown’ variable) in the events’ data array, getting back that event’s id.
+Then, with the imported formula, it makes a DELETE request to the API, deleting that event’s data.
+After that, it deletes the same data on the events’ data array, which triggers the modal to close.
+
+### 4.2.5. ModalAddEvent
+
+This component is a modal that displays the date of a given day previously clicked (see 4.2.1). The date displayed is received from EventCalendar’s variable ‘dateModal’ from props. The component has a form with an Input component for the user to add the event title to the new event’s data.
+Then there are two buttons that, on click, give the user two options:
+* Close the modal, which receives a function from props that changes the state of visibility of the modal to false
+* Add the Event, which receives a function from props and calls it with the data from the form submit event, adding a new event with the chosen data.
+On the EventCalendar component, with the imported formula, this function makes a POST request to the API, adding an event consisting in the dateModal’s date and the title received from the form’s submit event.
+Then, it adds the same data to the events’ data array, which triggers the modal to close.
+
+### 4.2.6. ModalAddDateEvent
+
+This modal is opened when clicking the Add Event Button (see 4.2.1). It contains a form with two Input components : one type date and one type text, for the user to add the event’s data.
+The user has then two options, by clicking on buttons:
+* Close the modal, which receives a function from props that changes the state of visibility of the modal to false
+* Add the Event, which receives a function from props and calls it with the data from the form submit event, adding a new event with the chosen data.
+On the EventCalendar component, with the imported formula, this function makes a POST request to the API, adding an event consisting in the data received from the form’s submit event.
+Then, it adds the same data to the events’ data array, which triggers the modal to close.
+
+# 5. NotFound
+
+The NotFound component is displayed in case the user goes to an undefined URL.
+It is composed by a danger card containing the company logo and the Error 404 text and description.
+
+# 6. Design Notes
+* The company logo is the current company logo used in designs and its use was allowed for this application testing purposes.
+* Favicons and site manifest were generated automatically with a favicon tool and added to the project.
+* The Roboto font was used in the project and imported from Google Fonts.
+* This project uses Bootstrap and the @React-bootstrap library and aims to refactor every component to use only @React-bootstrap, which wasn´t done yet due to timing purposes.
+* Most of the Layout arrangements were made using CSS’ flexbox.
+* In the attempt to make this a responsive application or, at least more visible appealing when using devices with different screen sizes, adjustments were made using Media Queries on CSS as well as on Javascript files.
