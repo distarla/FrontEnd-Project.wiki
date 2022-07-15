@@ -125,7 +125,34 @@ The user has then two options, by clicking on buttons:
 On the EventCalendar component, with the imported formula, this function makes a POST request to the API, adding an event consisting in the data received from the form’s submit event.
 Then, it adds the same data to the events’ data array, which triggers the modal to close.
 
-# 5. 
+# 5. Clients Related Pages
+
+All the three client pages receive the related eventId using the @react-router-dom useParams hook. Using the useContext hook and accessing the events’ data, these components get that specific event’s data and storage it in a useState variable as soon as the value of the eventId parameter changes, which is monitored with a useEfeect hook.
+Then, all the pages first display the company logo and a card with the event data.
+As mentioned before, for visualization purposes, sometimes dates were converted with the previously created formulas.
+
+## 5.1. Clients’ Details Page
+
+As mentioned before, this component fetches the clients’ data from the API. Then, for each client it has, it shows a card with all of that client’s details.
+On the bottom, the user can choose between two buttons:
+* Change the clients’ details, which will redirect him to the Change Client page (see 5.2), with the useNavigate hook and sending the eventId in the route parameters.
+* Add a new client, which will redirect him to the Add Client page (see 5.2), with the same hook and sending the eventId in the route parameters.
+* Go back, which will send him back one page in the navigation history using the same hook, and going back to the calendar.
+if that event has no clients associated, after the ‘header’ components, a note is displayed informing there are no clients for the event. In this case, no Change Clients’ Details button is presented.
+In both cases, the access and access components are used to guaranty, as previously explained, that if the user doesn’t have access to edit data, only the go back button is visible.
+
+## 5.2. Change Clients Page
+
+In this page, following the ‘header’ components, a danger alert is displayed, warning the user that changing or deleting the data will result in that data loss.
+This component also fetches the clients’ data from the API but for each client, it displays a card with a pre-filled form showing that client’s data that allows the user to change it. On the bottom of each card, there are two buttons, with advisory colors that on click, allow the user to:
+* Save changes, which will make a PUT HTTP request to the API, using the forms’ data and the event id and that client id for determining the endpoint. It then uses the useNavigate hook to go back to the calendar page.
+* Delete the client, which will make a DELETE HTTP request to the API, using the event id and that client id for determining the endpoint. It then uses the useNavigate hook to go back to the calendar page.
+On the bottom of the page, there’s a go back button that redirects the user to the Clients’ Details page, with the useNavigate hook.
+
+## 5.3. Add Client Page
+
+This page has the previously discussed ‘header’ and then it shows a card with a blank form for introducing the new client’s data. On the bottom of the form, there’s a button allowing the user to Save changes, which will make a POST HTTP request to the API, using that forms’ data and the event id for determining the endpoint. It then uses the useNavigate hook to go back to the calendar page.
+On the bottom of the page, there’s a go back button that redirects the user to the Clients’ Details page, with the useNavigate hook.
 
 # 6. NotFound
 
@@ -133,6 +160,7 @@ The NotFound component is displayed in case the user goes to an undefined URL.
 It is composed by a danger card containing the company logo and the Error 404 text and description.
 
 # 7. Design Notes
+
 * The company logo is the current company logo used in designs and its use was allowed for this application testing purposes.
 * Favicons and site manifest were generated automatically with a favicon tool and added to the project.
 * The Roboto font was used in the project and imported from Google Fonts.
