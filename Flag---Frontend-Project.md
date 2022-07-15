@@ -35,6 +35,7 @@ All of the Routes, except the LoginPage and the NotFound page Routes, are only a
 The routes to ClientsDetails, FormChangeClient and FormAddClient have parameters that are passed between the components.
 
 # 3. Login page
+
 This page allows users with predefined credentials to log into the application. With a credential pair consisting of a username and a password, the application verifies if it is a known user and, in that case, it allows access to the app. The users have different permission levels of access. Level 1 gives access to all of the application's functionalities and Level 2 doesn't allow to update data.
 This Login page presents two components: The company Logo and the LoginForm. The Login Form is composed by two RequiredInput components, which consist in one text input and one password input, one Submit button and one div for the login error message.
 The SvgLogo was an SVG file in which was used the @svgr/cli tool on the command line to transform the SVG into a React component.
@@ -49,7 +50,7 @@ Then, it has the EventCalendar component on the body.
 ## 4.1.	AlertWelcome 
 
 The AlertWelcome component is set to open a success alert if there is a user logged in.
-This verification is done by accessing the logged user’s date using the useContext hook and setting the state of the visibility of the alert with the useState hook, to allow the DOM access the React state of the component. Then, with the useEffect hook, the application monitors when there’s an alteration in the logged user which will trigger the alert to show.
+This verification is done by accessing the logged user’s data using the useContext hook and setting the state of visibility of the alert with the useState hook, to allow the DOM to access the React state of the component. Then, with the useEffect hook, the application monitors when there’s an alteration in the logged user which will trigger the alert to show.
 
 ## 4.2. EventCalendar
 
