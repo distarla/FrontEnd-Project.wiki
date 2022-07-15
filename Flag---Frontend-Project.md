@@ -31,6 +31,7 @@ The content component is constituted by @react-router-dom Routes which contains 
 -	One route to the FormChangeClient component
 -	One route to the FormAddClient component
 -	One route to the NotFound component – route for the invalid URL’s
+
 All of the Routes, except the LoginPage and the NotFound page Routes, are only accessible if the user was successfully logged in. This is verified by accessing the logged user’s data on the created context, using the useContext hook. If the user is not logged in, the root will redirect him to the login page using Navigate from @react-router-dom.
 The routes to ClientsDetails, FormChangeClient and FormAddClient have parameters that are passed between the components.
 
