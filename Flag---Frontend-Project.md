@@ -55,20 +55,21 @@ This verification is done by accessing the logged user’s data using the useCon
 ## 4.2. EventCalendar
 
 The EventCalendar component is the meeting point for all the components who manage the events’ data and where their functionalities are defined.
-It imports the fetched event’s data using a useContext hook and through the manipulation of this data it sets the majority of the methods and values of the calendar and all the associated modals and then pass them to each component as props.
+It imports the fetched event’s data using a useContext hook and through the manipulation of this data it sets the majority of the methods and values of the calendar and all the associated modals and then passes them to each component as props.
 Since all the dates displayed in the modals are in a common pt-PT format (dd/mm/aaaa), the date conversion formulas were imported and this part will be ignored in further documentation.
-It this composed by the components: MyCalendar, ModalEvent, ModalDelEvent, ModalChangeEvent, ModalAddEvent, and ModalAddDateEvent.
+It is composed by the components: MyCalendar, ModalEvent, ModalDelEvent, ModalChangeEvent, ModalAddEvent, and ModalAddDateEvent.
 All the modals show state are initially set to not visible using useState hooks. All the modals show state, except for ModalEvent, in case they’re visible, are set to change to false when the events’ data changes, with an useEffect hook.
 
 ### 4.2.1. MyCalendar
 
-This component was created using the @fullcalendar React library associated with the @bootstrap5Plugin for design purposes and the @momentPlugin for date formats purposes.
+This component was created using the @fullcalendar react library associated with the @bootstrap5Plugin for design purposes and the @momentPlugin for date formats purposes.
 Although it is partially responsive, the calendar isn’t responsive when redimensioning vertically nor are its buttons fully manageable visually. Also, after rendering, it’s characteristics can’t be changed so, an event listener was added to control the window size using media queries. That way it was possible to set different characteristic for the calendar to render in different window sizes, making the component more visually attractive on different devices. The characteristics changed were the buttons’ text the dayHeaderFormat and the showNonCurrentDates.
 The calendar is set to have three different views (Day Grid Month, List Month and List Year) for which all functionalities are set to work on, expect one (‘click on a given day to add event’) which only works on Day Grid Month). A custom button to add an event was created. For logical reasons, events are set to all day by default.
 The list of events shown are the fetched events’ data which are received as a prop from EventCalendar.
 The calendar has three methods set, which are triggered:
 * When an event is clicked: Receives the function from props and calls it with the data from the event clicked. 
-On the EventCalendar component, with a predefined state variable ‘eventShown’, when the event is clicked, is sets the new state of that variable to an object containing the data from that event. The eventShown state change, triggers a useEffect hook that changes the state of visibility of the ModalEvent, opening it (see 4.2.2).
+On the EventCalendar component, with a predefined state variable ‘eventShown’, when the event is clicked, is sets the new state of that variable to an object containing the data from that event.  It also looks for the corresponding event in the events’ data array, sets a predefined useState variable to that event’s Id value and fetches the clients’ data for that event from the API, using that events’ Id.
+The eventShown state change, triggers a useEffect hook that changes the state of visibility of the ModalEvent, opening it (see 4.2.2).
 * When a day is clicked: Receives the function from props and calls it with the data from the day clicked
 On the EventCalendar component, with a predefined state variable ‘dateModal’, when the day is clicked, is sets the new state of that variable to a string containing that day’s date. The ‘dateModal’ state change, triggers a useEffect hook that changes the state of visibility of the ModalAddEvent, opening it (see 4.2.5).
 * When the Add Event Button is clicked: Receives the function from props and calls it. 
@@ -77,17 +78,18 @@ On the EventCalendar component, the function changes the state of visibility of 
 ### 4.2.2. ModalEvent
 
 This component is a modal that displays the data of a given event previously clicked (see 4.2.1). The data displayed is received from EventCalendar’s variable ‘eventShown’ from props.
-It gives the user three options, chosen by clicking on buttons with advisory colors:
+It gives the user four options, chosen by clicking on buttons with advisory colors:
 * Close the modal, which receives a function from props that changes the state of visibility of the modal to false
 * Change the Event, which receives a function from props that changes the state of visibility of the modal to false and the one of the ModalChangeEvent to true, opening it (see 4.2.3).
 * Delete the Event, which receives a function from props that changes the state of visibility of the modal to false and the one of the ModalDelEvent to true, opening it (see 4.2.4).
+* View Clients’s Details, which receives a function from props that redirects the user to the ClientsDetails component route using the @react-router-dom useNavigate hook, and sending the previously defined eventId value of the event in question through route parameters and finally opening the Clients’ Details page for that event (see 5.1).
 
 The change and delete event buttons are each contained in an AccessComponent component with level 1 and this group is inside an Access component. Those components are used to manage the user’s access level and to make sure that the before mentioned buttons are only visible to level 1. For that effect, in the 'AccessComponent', a useEffect hook is used to determine if the component is shown when the logged user changes, by accessing his level with a useContext hook.
 
 ### 4.2.3. ModalChangeEvent
 
-The ModalChangeEvent component is a modal that displays the data of the event chosen to be changed, which is received from EventCalendar’s variable ‘eventShown’ from props, and a form with two inputs: one type date and one type text to introduce the new event’s data.
-On the bottom, a danger alert is displayed, warning the user that altering the data will result in losing the previous data.
+The ModalChangeEvent component receives the data of the event chosen to be changed from EventCalendar’s variable ‘eventShown’ through props, and displays it in a form with two inputs: one type date and one type text that can be changed to introduce the new event’s data.
+On the bottom, a danger alert is displayed, warning the user that altering the data will result in losing the previous data, with a note informing the clients’ data will remain linked to the event.
 Then there are two buttons that, on click, give the user two options:
 * Close the modal, which receives a function from props that changes the state of visibility of the modal to false
 * Change the Event, which receives a function from props and calls it with the data from the form submit event, changing the data of the event to the new data.
@@ -97,12 +99,12 @@ After that, it changes the same data on the events’ data array, which triggers
 
 ### 4.2.4. ModalDelEvent
 
-The ModalDelEvent component is a modal that displays a danger card, warning the user that the action taken will result in the loss of the data.
+The ModalDelEvent component is a modal that displays a danger card, warning the user that the action taken will result in the loss of the data, including the clients’ data.
 The user has then two options, by clicking on buttons with advisory colors:
-* Close the modal, which receives a function from props that changes the state of visibility of the modal to false
-* Confirm the Delete, which receives a function from props deleting the data of the event.
+	Close the modal, which receives a function from props that changes the state of visibility of the modal to false
+	Confirm the Delete, which receives a function from props deleting the data of the event, along with the clients’ data for that event.
 On the EventCalendar component, this function searches the event’s data (‘eventShown’ variable) in the events’ data array, getting back that event’s id.
-Then, with the imported formula, it makes a DELETE request to the API, deleting that event’s data.
+Then, if the previously fetched clients’ data exists, for each existing client it makes a DELETE request to the API. Following, with the imported formula, it makes a DELETE request of the event to the API, deleting that event’s data.
 After that, it deletes the same data on the events’ data array, which triggers the modal to close.
 
 ### 4.2.5. ModalAddEvent
@@ -123,12 +125,14 @@ The user has then two options, by clicking on buttons:
 On the EventCalendar component, with the imported formula, this function makes a POST request to the API, adding an event consisting in the data received from the form’s submit event.
 Then, it adds the same data to the events’ data array, which triggers the modal to close.
 
-# 5. NotFound
+# 5. 
+
+# 6. NotFound
 
 The NotFound component is displayed in case the user goes to an undefined URL.
 It is composed by a danger card containing the company logo and the Error 404 text and description.
 
-# 6. Design Notes
+# 7. Design Notes
 * The company logo is the current company logo used in designs and its use was allowed for this application testing purposes.
 * Favicons and site manifest were generated automatically with a favicon tool and added to the project.
 * The Roboto font was used in the project and imported from Google Fonts.
