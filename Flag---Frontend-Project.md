@@ -5,15 +5,21 @@
 The company mock users’ data is stored in a local Javascript file. All the users’ passwords were hashed using React's @js-sha256 library and stored as the resulting hash code, for security purposes. For testing purposes, the real passwords are commented on the same file. The data also indicates each user’s permission level.
 To share the logged user’s data between components, a React context was created and this data was provided to all the application.
 
-## 1.2. Events’ Data
+## 1.2.	Events’ Data
 
-Although all the events’s data is being managed in one component, for organization purposes as well as in a future’s perspective, a Context and a Provider for the fetch of the data from the MockAPI was created. The fetch runs when the provider is first rendered which is done using the useEffect hook and uses the API endpoint for the GET HTTP request https://62c2f855ff594c65676aea91.mockapi.io/api/v1/Events. Then, it converts the receive JSON data in a state Javascript array, using the useState hook, and shares these data with the EventCalendar component.
-While loading, a Loader component is shown, before the rendering of the EventCalendar component. 
-For the same purposes, formulas for the other HTTP requests were created (PUT/POST and DELETE), which use the same MockAPI endpoint adding, in the PUT and DELETE cases an :id parameter. These formulas are then exported to be used when necessary.
+To allow for the events’ data to be shared with multiple components, a Context and a Provider for the fetch of the data from the MockAPI was created. The fetch runs when the provider is first rendered which is done using the useEffect hook and uses the API endpoint for the GET HTTP request https://62c2f855ff594c65676aea91.mockapi.io/api/v1/Events. Then, it converts the receive JSON data in a state javascript array, using the useState hook, and shares these data along the app.
+While loading, a Loader component is shown, before the rendering of the components when the fetch is done. 
+For purposes of organization and reusability, formulas for the other HTTP requests were created (PUT/POST and DELETE), which use the same MockAPI endpoint adding, in the PUT and DELETE cases an :id parameter  to identify the event in question. These formulas are then exported to be used when necessary.
 
-## 1.3. Date Formulas
+## 1.3. Clients’s Data
 
-Date conversion formulas using the @moment library were created and exported for organization purposes.
+A sub-dependent resource was created in MockAPI to manage the Clients’ data. This data is then fetched in the components that need to access the clients’s data (EventCalendar, ClientsDetails, FormChangeClient) by determining the wanted event Id and fetch the data using the https://62c2f855ff594c65676aea91.mockapi.io/api/v1/Events/:id/Clients/
+Endpoint.
+On the EventCalendar component, the fetch runs each time the value of the useState hook variable eventId changes, and on the other components it runs when the components first render, displaying a Loader component while it’s loading, which is done with a useEffect hook.
+As for the other HTTP requests, as in the events’ data case, formulas were created (PUT/POST and DELETE), which use the same MockAPI endpoint adding, in the PUT and DELETE cases an :id parameter  to identify the client in question. These formulas are then exported to be used when necessary.
+
+## 1.4. Date Formulas
+Date conversion formulas using @moment library were created and exported for organization and reusability porpuses.
 
 # 2. Navigation
 
