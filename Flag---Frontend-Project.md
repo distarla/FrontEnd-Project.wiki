@@ -44,7 +44,7 @@ The LoginForm has a validation system in place in which both of the inputs are r
 
 The Home component is the application per se.
 It presents a header with a SvgLogo component and an AlertWelcome component.
-Then, it has the created EventsProvider which shares its data with the EventCalendar component on the body.
+Then, it has the EventCalendar component on the body.
 
 ## 4.1.	AlertWelcome 
 
