@@ -23,12 +23,16 @@ Date conversion formulas using @moment library were created and exported for org
 
 # 2. Navigation
 
-This Application uses BrowserRouter from @React-router-dom on the App component to guaranty the navigation of the content.
-The content component is constituted by @React-router-dom Routes which contains the three Route created for this application:
+This Application uses BrowserRouter from @react-router-dom on the App component to guaranty the navigation of the content.
+The content component is constituted by @react-router-dom Routes which contains the six Route created for this application:
 -	One route to the LoginPage component – the default route
--	One route to the Home component *
+-	One route to the Home component
+-	One route to the ClientsDetails component
+-	One route to the FormChangeClient component
+-	One route to the FormAddClient component
 -	One route to the NotFound component – route for the invalid URL’s
-* The route to the HomePage is only accessible is the user was successfully logged in. This is verified by accessing the logged user’s data on the created context, using the useContext hook. If the user is not logged in, the root will redirect him to the login page using Navigate from @React-router-dom.
+All of the Routes, except the LoginPage and the NotFound page Routes, are only accessible if the user was successfully logged in. This is verified by accessing the logged user’s data on the created context, using the useContext hook. If the user is not logged in, the root will redirect him to the login page using Navigate from @react-router-dom.
+The routes to ClientsDetails, FormChangeClient and FormAddClient have parameters that are passed between the components.
 
 # 3. Login page
 This page allows users with predefined credentials to log into the application. With a credential pair consisting of a username and a password, the application verifies if it is a known user and, in that case, it allows access to the app. The users have different permission levels of access. Level 1 gives access to all of the application's functionalities and Level 2 doesn't allow to update data.
