@@ -11,7 +11,7 @@ To allow for the events’ data to be shared with multiple components, a Context
 While loading, a Loader component is shown, before the rendering of the components when the fetch is done. 
 For purposes of organization and reusability, formulas for the other HTTP requests were created (PUT/POST and DELETE), which use the same MockAPI endpoint adding, in the PUT and DELETE cases an :id parameter  to identify the event in question. These formulas are then exported to be used when necessary.
 
-## 1.3. Clients’s Data
+## 1.3. Clients’ Data
 
 A sub-dependent resource was created in MockAPI to manage the Clients’ data. This data is then fetched in the components that need to access the clients’s data (EventCalendar, ClientsDetails, FormChangeClient) by determining the wanted event Id and fetch the data using the https://62c2f855ff594c65676aea91.mockapi.io/api/v1/Events/:id/Clients/
 Endpoint.
@@ -116,6 +116,8 @@ Then there are two buttons that, on click, give the user two options:
 * Add the Event, which receives a function from props and calls it with the data from the form submit event, adding a new event with the chosen data.
 On the EventCalendar component, with the imported formula, this function makes a POST request to the API, adding an event consisting in the dateModal’s date and the title received from the form’s submit event.
 Then, it adds the same data to the events’ data array, which triggers the modal to close.
+
+When the modal show state changes, a useEffet hook detects this change and sets the useState variable for the dateModal variable back to the initial state, so it can receive another date.
 
 ### 4.2.6. ModalAddDateEvent
 
